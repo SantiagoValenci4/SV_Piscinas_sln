@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/1.Presentacion/">
+    <Project Path="SV_presentaciones_lib/SV_presentaciones_lib.csproj" />
+    <Project Path="SV_presentacion_aspnetcore/SV_presentacion_aspnetcore.csproj" />
+    <Project Path="SV_presentacion_consola/SV_presentacion_consola.csproj" />
+  </Folder>
+  <Folder Name="/2.Servicios/">
+    <Project Path="SV_piscinas_lib/SV_piscinas_lib.csproj" />
+    <Project Path="SV_piscinas_servicios_asp/SV_piscinas_servicios_asp.csproj" />
+  </Folder>
+</Solution>

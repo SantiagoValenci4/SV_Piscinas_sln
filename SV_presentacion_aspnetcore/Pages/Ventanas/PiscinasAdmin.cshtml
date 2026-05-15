@@ -1,0 +1,330 @@
+﻿@page
+@using SV_piscinas_lib.entidades
+@using SV_piscinas_lib.implementaciones
+@using SV_piscinas_lib.nucleo
+@using Microsoft.EntityFrameworkCore
+
+@{
+    ViewData["Title"] = "Administración Piscinas";
+
+    Conexion conexion = new Conexion();
+
+    conexion.string_conexion =
+        Configuraciones.obtener(
+            "string_conexion");
+
+    string mensaje = "";
+
+    if (Request.Method == "POST")
+    {
+        string accion =
+            Request.Form["accion"]!;
+
+        if (accion == "guardar")
+        {
+            Piscinas piscina =
+                new Piscinas()
+                {
+                    Nombre =
+                        Request.Form["nombre"],
+
+                    PrecioIngreso =
+                        Convert.ToDecimal(
+                            Request.Form["precio"]),
+
+                    Capacidad =
+                        Convert.ToInt32(
+                            Request.Form["capacidad"]),
+
+                    Fecha = DateTime.Now
+                };
+
+            conexion.Piscinas!.Add(piscina);
+
+            conexion.SaveChanges();
+
+            Auditorias auditoria =
+                new Auditorias()
+                {
+                    Usuario = 1,
+                    Piscina = piscina.Id,
+                    Accion = "GUARDAR",
+                    Descripcion =
+                        $"Piscina registrada: {piscina.Nombre}",
+                    FechaIngreso = DateTime.Now
+                };
+
+            conexion.Auditorias!.Add(auditoria);
+
+            conexion.SaveChanges();
+
+            mensaje = "Piscina guardada correctamente";
+        }
+
+        if (accion == "editar")
+        {
+            int id =
+                Convert.ToInt32(
+                    Request.Form["id"]);
+
+            Piscinas? piscina =
+                conexion.Piscinas!
+                .FirstOrDefault(x => x.Id == id);
+
+            if (piscina != null)
+            {
+                piscina.Nombre =
+                    Request.Form["nombre"];
+
+                piscina.PrecioIngreso =
+                    Convert.ToDecimal(
+                        Request.Form["precio"]);
+
+                piscina.Capacidad =
+                    Convert.ToInt32(
+                        Request.Form["capacidad"]);
+
+                conexion.Entry(piscina).State =
+                    EntityState.Modified;
+
+                conexion.SaveChanges();
+
+                Auditorias auditoria =
+                    new Auditorias()
+                    {
+                        Usuario = 1,
+                        Piscina = piscina.Id,
+                        Accion = "EDITAR",
+                        Descripcion =
+                            $"Piscina editada: {piscina.Nombre}",
+                        FechaIngreso = DateTime.Now
+                    };
+
+                conexion.Auditorias!.Add(auditoria);
+
+                conexion.SaveChanges();
+
+                mensaje =
+                    "Piscina actualizada";
+            }
+        }
+
+        if (accion == "eliminar")
+        {
+            int id =
+                Convert.ToInt32(
+                    Request.Form["id"]);
+
+            Piscinas? piscina =
+                conexion.Piscinas!
+                .FirstOrDefault(x => x.Id == id);
+
+            if (piscina != null)
+            {
+                Auditorias auditoria =
+                    new Auditorias()
+                    {
+                       
+                        Piscina = piscina.Id,
+                        Accion = "ELIMINAR",
+                        Descripcion =
+                            $"Piscina eliminada: {piscina.Nombre}",
+                        FechaIngreso = DateTime.Now
+                    };
+
+                conexion.Auditorias!.Add(auditoria);
+
+                conexion.SaveChanges();
+
+                conexion.Piscinas.Remove(piscina);
+
+                conexion.SaveChanges();
+
+                mensaje =
+                    "Piscina eliminada";
+            }
+        }
+    }
+
+    var lista =
+        conexion.Piscinas!
+        .ToList();
+}
+
+<h1>Administración de Piscinas</h1>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert alert-info">
+        @mensaje
+    </div>
+}
+
+<form method="post">
+
+    <input type="hidden"
+           name="id"
+           id="txtId" />
+
+    <div style="width:350px">
+
+        <div>
+            <label>Nombre</label>
+
+            <input name="nombre"
+                   id="txtNombre"
+                   class="form-control" />
+        </div>
+
+        <br />
+
+        <div>
+            <label>Precio</label>
+
+            <input name="precio"
+                   id="txtPrecio"
+                   type="number"
+                   class="form-control" />
+        </div>
+
+        <br />
+
+        <div>
+            <label>Capacidad</label>
+
+            <input name="capacidad"
+                   id="txtCapacidad"
+                   type="number"
+                   class="form-control" />
+        </div>
+
+        <br />
+
+        <button type="submit"
+                name="accion"
+                value="guardar"
+                class="btn btn-success">
+
+            Guardar
+
+        </button>
+
+        <button type="submit"
+                name="accion"
+                value="editar"
+                class="btn btn-warning">
+
+            Editar
+
+        </button>
+
+    </div>
+
+</form>
+
+<hr />
+
+<h3>Listado de Piscinas</h3>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Capacidad</th>
+            <th>Editar</th>
+            <th>Eliminar</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        @foreach (var x in lista)
+        {
+            <tr>
+
+                <td>@x.Id</td>
+
+                <td>@x.Nombre</td>
+
+                <td>@x.PrecioIngreso</td>
+
+                <td>@x.Capacidad</td>
+
+                <td>
+
+                    <button class="btn btn-primary"
+                            type="button"
+                            onclick="editar(
+                        '@x.Id',
+                        '@x.Nombre',
+                        '@x.PrecioIngreso',
+                        '@x.Capacidad'
+                        )">
+
+                        Editar
+
+                    </button>
+
+                </td>
+
+                <td>
+
+                    <form method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@x.Id" />
+
+                        <button type="submit"
+                                name="accion"
+                                value="eliminar"
+                                class="btn btn-danger">
+
+                            Eliminar
+
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+<script>
+
+    function editar(
+        id,
+        nombre,
+        precio,
+        capacidad) {
+
+        document.getElementById(
+            "txtId"
+        ).value = id;
+
+        document.getElementById(
+            "txtNombre"
+        ).value = nombre;
+
+        document.getElementById(
+            "txtPrecio"
+        ).value = precio;
+
+        document.getElementById(
+            "txtCapacidad"
+        ).value = capacidad;
+    }
+
+</script>

@@ -1,0 +1,118 @@
+﻿@page
+@using SV_presentacion_aspnetcore.Pages.Ventanas
+@model PiscinasModel
+
+@{
+    ViewData["Title"] = "Ingreso a Piscinas";
+}
+
+<h1>Ingreso a Piscinas</h1>
+
+<hr />
+
+<form method="post">
+
+    <div style="width:350px">
+
+        <div>
+            <label>Id Usuario</label>
+
+            <input asp-for="UsuarioId"
+                   type="number"
+                   class="form-control" />
+        </div>
+
+        <br />
+
+        <div>
+            <label>Piscina</label>
+
+            <select asp-for="PiscinaId"
+                    class="form-control">
+
+                @if (Model.List != null)
+                {
+                    foreach (var x in Model.List)
+                    {
+                        <option value="@x.Id">
+                            @x.Nombre
+                        </option>
+                    }
+                }
+
+            </select>
+        </div>
+
+        <br />
+
+        <div>
+            <label>
+                <input asp-for="FechaEspecial"
+                       type="checkbox" />
+
+                Fecha Especial
+            </label>
+        </div>
+
+        <br />
+
+        <button type="submit"
+                class="btn btn-success">
+
+            Registrar Ingreso
+
+        </button>
+
+    </div>
+
+</form>
+
+<br />
+
+@if (!string.IsNullOrEmpty(Model.Mensaje))
+{
+    <div class="alert alert-info">
+        @Model.Mensaje
+    </div>
+}
+
+<hr />
+
+<h3>Piscinas Disponibles</h3>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Capacidad</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        @if (Model.List != null)
+        {
+            foreach (var x in Model.List)
+            {
+                <tr>
+
+                    <td>@x.Id</td>
+
+                    <td>@x.Nombre</td>
+
+                    <td>@x.PrecioIngreso</td>
+
+                    <td>@x.Capacidad</td>
+
+                </tr>
+            }
+        }
+
+    </tbody>
+
+</table>
